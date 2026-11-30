@@ -31,7 +31,12 @@ weather_response = requests.get(weather_url, params=weather_params, timeout=30)
 
 print(weather_response.status_code)
 weather_response.raise_for_status()
-print(weather_response.url)
+
+weather_data = weather_response.json()
+
+print(weather_data.keys())
+
+print(weather_data['latitude'], weather_data['longitude'], weather_data['hourly']['time'])
 
 # 4. AIR QUALITY: same steps, different URL and params
 
