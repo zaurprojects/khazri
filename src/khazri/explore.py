@@ -41,14 +41,14 @@ weather_file = raw_dir / f"weather_{spot_name}.json"
 with weather_file.open("w", encoding="utf-8") as f:
     json.dump(weather_data, f, indent=2, ensure_ascii=False)
 
-print(f"Saved {weather_file}") 
+print(f"Saved {weather_file}")
 
 # 4. AIR QUALITY: same steps, different URL and params
 
 
 # 5. Explore:
 
-print(weather_data["latitude"], weather_data["longitude"]) 
+print(weather_data["latitude"], weather_data["longitude"])
 print(weather_data["hourly"].keys())
 print(len(weather_data["hourly"]["time"]))
 print(weather_data["hourly"]["time"][0])

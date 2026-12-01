@@ -1,5 +1,5 @@
 # Learning log
- 
+
 ## 2026-11-30 — Project setup
 
 - `.venv` = a private Python for this project only.
