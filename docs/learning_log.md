@@ -1,12 +1,20 @@
 # Learning log
-
+ 
 ## 2026-11-30 — Project setup
 
-- **Virtual environment (.venv):** a private Python just for this project, so package versions don't clash with other projects. Rebuild it with `pip install -r requirements.txt`.
-- **requirements.txt:** the "recipe" of packages and exact versions. Share the recipe, not the .venv.
-- **.gitignore:** files Git never tracks: .venv, data, .env (secrets), *.duckdb, __pycache__.
-  A secret pushed once stays in Git history forever.
-- **Git flow:** `add` picks changes → `commit` saves a snapshot → `push` uploads to GitHub.
-  Always check `git status` before committing.
-- **Problem I hit:** PowerShell blocked Activate.ps1 ("running scripts is disabled").
-  Fix: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (lets my own scripts run).
+- `.venv` = a private Python for this project only.
+- `requirements.txt` = the list of packages. Use it to rebuild `.venv`.
+- `.gitignore` = files Git skips (.venv, data, .env). Never push secrets!
+- Git: `add` → `commit` → `push`. Check `git status` first.
+- PowerShell blocked the venv script. Fix: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+## 2026-12-01 — First forecast saved
+
+- The API uses the nearest grid point, not my exact spot (about 6 km away).
+- JSON = dicts inside dicts. `["key"]` opens, `len()` counts, `[0]` = first item.
+- 7 days × 24 hours = 168 values. Check counts!
+- Data is in UTC. 00:00 UTC = 04:00 Baku.
+- f-string: `f"file_{name}.json"`. Inside `{ }` goes a variable, not text.
+- Always run from the `khazri` folder, or files go to the wrong place.
+- No `(.venv)` = wrong Python = error.
+- "w" overwrites the old file.

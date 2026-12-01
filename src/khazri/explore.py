@@ -1,12 +1,12 @@
-# 1. Imports: what do you need for API calls, JSON, and file paths?
+# 1. Imports: what do I need for API calls, JSON, and file paths?
 import json
 from pathlib import Path
 
 import requests
 
-# 2. Your spot: a name and its coordinates (from Google Maps)
+# 2. My spot: a name and its coordinates (from Google Maps)
 spot_name = "boulevard"
-# 40°22'05.2"N 49°50'36.6"E - this is our spot - 40.3681, 49.8435
+# 40°22'05.2"N 49°50'36.6"E - this is the spot - 40.3681, 49.8435
 latitude = 40.3681
 longitude = 49.8435
 
@@ -34,18 +34,22 @@ weather_response.raise_for_status()
 
 weather_data = weather_response.json()
 
-#   print(weather_data.keys())
+raw_dir = Path("data") / "raw"
+raw_dir.mkdir(parents=True, exist_ok=True)
 
-print(weather_data['latitude'], weather_data['longitude'],) 
-print(weather_data['hourly'].keys())
-print(len(weather_data['hourly']['time']))
-print(weather_data['hourly']['time'][0])
-print(weather_data['hourly']['temperature_2m'][0])
+weather_file = raw_dir / f"weather_{spot_name}.json"
+with weather_file.open("w", encoding="utf-8") as f:
+    json.dump(weather_data, f, indent=2, ensure_ascii=False)
 
+print(f"Saved {weather_file}") 
 
 # 4. AIR QUALITY: same steps, different URL and params
 
 
 # 5. Explore:
-#    - how many values are in ["hourly"]["time"] for each?
-#    - which latitude/longitude did the API return?
+
+print(weather_data["latitude"], weather_data["longitude"]) 
+print(weather_data["hourly"].keys())
+print(len(weather_data["hourly"]["time"]))
+print(weather_data["hourly"]["time"][0])
+print(weather_data["hourly"]["temperature_2m"][0])
