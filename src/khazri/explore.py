@@ -34,9 +34,14 @@ weather_response.raise_for_status()
 
 weather_data = weather_response.json()
 
-print(weather_data.keys())
+#   print(weather_data.keys())
 
-print(weather_data['latitude'], weather_data['longitude'], weather_data['hourly']['time'])
+print(weather_data['latitude'], weather_data['longitude'],) 
+print(weather_data['hourly'].keys())
+print(len(weather_data['hourly']['time']))
+print(weather_data['hourly']['time'][0])
+print(weather_data['hourly']['temperature_2m'][0])
+
 
 # 4. AIR QUALITY: same steps, different URL and params
 
