@@ -18,3 +18,17 @@
 - Always run from the `khazri` folder, or files go to the wrong place.
 - No `(.venv)` = wrong Python = error.
 - "w" overwrites the old file.
+
+## 2026-12-02 — Air quality added
+
+- Got a 400 error: I had spaces in `"pm2_5, pm10"`. No spaces allowed!
+- 400 = my request is wrong. 500 = the server's problem.
+- Read the URL in the error: `+` = space, `%2C` = comma.
+- `response.text` shows why the server said no.
+- Air data uses a different grid point than weather (40.4, 49.8).
+- 5 days × 24 = 120 values. ✅
+- `len(dict.keys())` counts keys, `len(list)` counts items. Different things!
+- `[:24]` = the first 24 items (a "slice").
+- Questions to check later:
+  - Air values go up in even steps → probably filled in between 3-hour points?
+  - PM2.5 looks very low (0.3–2.7) → is the model underestimating Baku?

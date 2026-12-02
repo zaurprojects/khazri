@@ -61,7 +61,7 @@ air_response.raise_for_status()
 
 air_data = air_response.json()
 
-# air version
+
 air_file = raw_dir / f"air_{spot_name}.json"
 with air_file.open("w", encoding="utf-8") as f:
     json.dump(air_data, f, indent=2, ensure_ascii=False)
@@ -78,5 +78,6 @@ print(f"Saved {air_file}")
 
 
 print(air_data["latitude"], air_data["longitude"])
-print(len(air_data["hourly"].keys()))
+print(len(air_data["hourly"]["time"]))
 print(air_data["hourly"]["pm2_5"][0])
+print(air_data["hourly"]["pm2_5"][:24])
