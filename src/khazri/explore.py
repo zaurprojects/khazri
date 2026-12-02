@@ -34,9 +34,11 @@ weather_response.raise_for_status()
 
 weather_data = weather_response.json()
 
+# creating file once
 raw_dir = Path("data") / "raw"
 raw_dir.mkdir(parents=True, exist_ok=True)
 
+# weather version
 weather_file = raw_dir / f"weather_{spot_name}.json"
 with weather_file.open("w", encoding="utf-8") as f:
     json.dump(weather_data, f, indent=2, ensure_ascii=False)
@@ -44,12 +46,37 @@ with weather_file.open("w", encoding="utf-8") as f:
 print(f"Saved {weather_file}")
 
 # 4. AIR QUALITY: same steps, different URL and params
+air_url = "https://air-quality-api.open-meteo.com/v1/air-quality"
+air_params = {
+    "latitude": latitude,
+    "longitude": longitude,
+    "hourly": "pm2_5,pm10,dust,us_aqi",
+    "timezone": "GMT",
+    "forecast_days": 5,
+}
 
+air_response = requests.get(air_url, params=air_params, timeout=30)
+print(air_response.status_code)
+air_response.raise_for_status()
+
+air_data = air_response.json()
+
+# air version
+air_file = raw_dir / f"air_{spot_name}.json"
+with air_file.open("w", encoding="utf-8") as f:
+    json.dump(air_data, f, indent=2, ensure_ascii=False)
+
+print(f"Saved {air_file}")
 
 # 5. Explore:
 
-print(weather_data["latitude"], weather_data["longitude"])
-print(weather_data["hourly"].keys())
-print(len(weather_data["hourly"]["time"]))
-print(weather_data["hourly"]["time"][0])
-print(weather_data["hourly"]["temperature_2m"][0])
+#print(weather_data["latitude"], weather_data["longitude"])
+#print(weather_data["hourly"].keys())
+#print(len(weather_data["hourly"]["time"]))
+#print(weather_data["hourly"]["time"][0])
+#print(weather_data["hourly"]["temperature_2m"][0])
+
+
+print(air_data["latitude"], air_data["longitude"])
+print(len(air_data["hourly"].keys()))
+print(air_data["hourly"]["pm2_5"][0])
