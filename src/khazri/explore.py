@@ -5,9 +5,27 @@ from pathlib import Path
 import requests
 
 # 2. SPOT: a name and its coordinates (from Google Maps)
+RAW_DIR = Path("data") / "raw"
+
 spot_name = "baku_boulevard"
 latitude = 40.3681
 longitude = 49.8435
+
+def fetch(url, params):
+    response = requests.get(url, params=params, timeout=30)
+    response.raise_for_status()
+    data = response.json()
+    return data
+
+def save_raw(data, kind, spot):
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+
+    path = RAW_DIR / f"{kind}_{spot}.json"
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+    print(f"Saved {path}")
+    return path
 
 # 3. WEATHER:
 #    a. The endpoint URL
@@ -26,21 +44,8 @@ weather_params = {
     "forecast_days": 7,
 }
 
-weather_response = requests.get(weather_url, params=weather_params, timeout=30)
-print(weather_response.status_code)
-weather_response.raise_for_status()
-
-weather_data = weather_response.json()
-
-# creating file once
-raw_dir = Path("data") / "raw"
-raw_dir.mkdir(parents=True, exist_ok=True)
-
-weather_file = raw_dir / f"weather_{spot_name}.json"
-with weather_file.open("w", encoding="utf-8") as f:
-    json.dump(weather_data, f, indent=2, ensure_ascii=False)
-
-print(f"Saved {weather_file}")
+weather_data = fetch(weather_url, weather_params)
+save_raw(weather_data, "weather", spot_name)
 
 # 4. AIR QUALITY: same steps, different URL and params
 air_url = "https://air-quality-api.open-meteo.com/v1/air-quality"
@@ -52,17 +57,8 @@ air_params = {
     "forecast_days": 5,
 }
 
-air_response = requests.get(air_url, params=air_params, timeout=30)
-print(air_response.status_code)
-air_response.raise_for_status()
-
-air_data = air_response.json()
-
-air_file = raw_dir / f"air_{spot_name}.json"
-with air_file.open("w", encoding="utf-8") as f:
-    json.dump(air_data, f, indent=2, ensure_ascii=False)
-
-print(f"Saved {air_file}")
+air_data = fetch(air_url, air_params)
+save_raw(air_data, "air", spot_name)
 
 # 5. EXPLORE:
 #print(weather_data["latitude"], weather_data["longitude"])
