@@ -5,9 +5,9 @@ from pathlib import Path
 import requests
 
 # 2. SPOT: a name and its coordinates (from Google Maps)
-spot_name = "baku_boulevard"        #"sumgait_boulevard"
-latitude = 40.3681                  #40.5958
-longitude = 49.8435                 #49.6844
+spot_name = "baku_boulevard"
+latitude = 40.3681
+longitude = 49.8435
 
 # 3. WEATHER:
 #    a. The endpoint URL
