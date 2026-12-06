@@ -1,6 +1,7 @@
 # 1. IMPORTS: what do I need for API calls, JSON, and file paths?
 import json
 from pathlib import Path
+from datetime import datetime, timezone
 
 import requests
 
@@ -11,30 +12,35 @@ spot_name = "baku_boulevard"
 latitude = 40.3681
 longitude = 49.8435
 
+
+# 3. FUNCTIONS
 def fetch(url, params):
     response = requests.get(url, params=params, timeout=30)
     response.raise_for_status()
     data = response.json()
     return data
 
-def save_raw(data, kind, spot):
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-    path = RAW_DIR / f"{kind}_{spot}.json"
+def save_raw(data, kind, spot, slot):
+    slot_dir = RAW_DIR / f"slot={slot}"
+    slot_dir.mkdir(parents=True, exist_ok=True)
+
+    path = slot_dir / f"{kind}_{spot}.json"
     with path.open("w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
     print(f"Saved {path}")
     return path
 
-# 3. WEATHER:
-#    a. The endpoint URL
-#    b. A params dict: latitude, longitude, hourly, timezone, forecast_days
-#    c. Send the GET request (don't forget the timeout)
-#    d. Print the status code, then stop loudly if it isn't OK
-#    e. Turn the response into a Python dict
-#    f. Print the top-level keys
-#    g. Save it to data/raw/weather_<spot>.json (create the folder if missing)
+
+def current_slot():
+    current_time = datetime.now(timezone.utc)
+    slot_hour = current_time.hour // 6 * 6
+    day = current_time.strftime("%Y-%m-%d")
+    return f"{day}T{slot_hour:02d}"
+
+
+# 4. WEATHER:
 weather_url = "https://api.open-meteo.com/v1/forecast"
 weather_params = {
     "latitude": latitude,
@@ -44,10 +50,11 @@ weather_params = {
     "forecast_days": 7,
 }
 
+slot = current_slot()
 weather_data = fetch(weather_url, weather_params)
-save_raw(weather_data, "weather", spot_name)
+save_raw(weather_data, "weather", spot_name, slot)
 
-# 4. AIR QUALITY: same steps, different URL and params
+# 5. AIR QUALITY: same steps, different URL and params
 air_url = "https://air-quality-api.open-meteo.com/v1/air-quality"
 air_params = {
     "latitude": latitude,
@@ -58,9 +65,9 @@ air_params = {
 }
 
 air_data = fetch(air_url, air_params)
-save_raw(air_data, "air", spot_name)
+save_raw(air_data, "air", spot_name, slot)
 
-# 5. EXPLORE:
+# 6. EXPLORE:
 #print(weather_data["latitude"], weather_data["longitude"])
 #print(weather_data["hourly"].keys())
 #print(len(weather_data["hourly"]["time"]))
