@@ -32,3 +32,14 @@
 - Questions to check later:
   - Air values go up in even steps → probably filled in between 3-hour points?
   - PM2.5 looks very low (0.3–2.7) → is the model underestimating Baku?
+
+## 2026-12-06 — Functions and slot folders
+
+- **Function:** a block of code that does one job, like a machine (inputs → output).
+  It stops me from repeating the same code over and over (DRY: Don't Repeat Yourself).
+- **Slot folders:** so I don't overwrite one file again and again. Each run goes into a
+  folder for its slot (4 times a day: 00, 06, 12, 18 UTC). Same slot = overwritten,
+  new slot = new folder, so I keep history to compare forecasts later.
+- **Get the slot once:** a run can take a few seconds. If the clock passes a slot
+  boundary mid-run, files could land in different folders. Getting the slot once keeps
+  the whole run in one folder.
