@@ -1,19 +1,24 @@
-# 1. IMPORTS: what do I need for API calls, JSON, and file paths?
+# IMPORTS
+import csv
+from datetime import datetime, timezone
 import json
 from pathlib import Path
-from datetime import datetime, timezone
 
 import requests
 
-# 2. SPOT: a name and its coordinates (from Google Maps)
+# SETTINGS
 RAW_DIR = Path("data") / "raw"
-
-spot_name = "baku_boulevard"
-latitude = 40.3681
-longitude = 49.8435
+WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
 
-# 3. FUNCTIONS
+# FUNCTIONS
+def load_locations():
+    with open("locations.csv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    return rows
+
+
 def fetch(url, params):
     response = requests.get(url, params=params, timeout=30)
     response.raise_for_status()
@@ -40,41 +45,30 @@ def current_slot():
     return f"{day}T{slot_hour:02d}"
 
 
-# 4. WEATHER:
-weather_url = "https://api.open-meteo.com/v1/forecast"
-weather_params = {
-    "latitude": latitude,
-    "longitude": longitude,
-    "hourly": "temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,precipitation",
-    "timezone": "GMT",
-    "forecast_days": 7,
-}
-
+# MAIN RUN
 slot = current_slot()
-weather_data = fetch(weather_url, weather_params)
-save_raw(weather_data, "weather", spot_name, slot)
 
-# 5. AIR QUALITY: same steps, different URL and params
-air_url = "https://air-quality-api.open-meteo.com/v1/air-quality"
-air_params = {
-    "latitude": latitude,
-    "longitude": longitude,
-    "hourly": "pm2_5,pm10,dust,us_aqi",
-    "timezone": "GMT",
-    "forecast_days": 5,
-}
+for spot in load_locations():
+    name = spot["name"]
+    lat = float(spot["latitude"])
+    lon = float(spot["longitude"])
 
-air_data = fetch(air_url, air_params)
-save_raw(air_data, "air", spot_name, slot)
+    weather_params = {
+        "latitude": lat,
+        "longitude": lon,
+        "hourly": "temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,precipitation",
+        "timezone": "GMT",
+        "forecast_days": 7,
+    }
+    weather_data = fetch(WEATHER_URL, weather_params)
+    save_raw(weather_data, "weather", name, slot)
 
-# 6. EXPLORE:
-#print(weather_data["latitude"], weather_data["longitude"])
-#print(weather_data["hourly"].keys())
-#print(len(weather_data["hourly"]["time"]))
-#print(weather_data["hourly"]["time"][0])
-#print(weather_data["hourly"]["temperature_2m"][0])
-
-#print(air_data["latitude"], air_data["longitude"])
-#print(len(air_data["hourly"]["time"]))
-#print(air_data["hourly"]["pm2_5"][0])
-#print(air_data["hourly"]["pm2_5"][:24])
+    air_params = {
+        "latitude": lat,
+        "longitude": lon,
+        "hourly": "pm2_5,pm10,dust,us_aqi",
+        "timezone": "GMT",
+        "forecast_days": 5,
+    }
+    air_data = fetch(AIR_URL, air_params)
+    save_raw(air_data, "air", name, slot)
