@@ -10,11 +10,12 @@ import requests
 RAW_DIR = Path("data") / "raw"
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+LOCATIONS_FILE = Path("locations.csv")
 
 
 # FUNCTIONS
 def load_locations():
-    with open("locations.csv", encoding="utf-8") as f:
+    with open(LOCATIONS_FILE, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     return rows
 
@@ -46,9 +47,11 @@ def current_slot():
 
 
 # MAIN RUN
+locations = load_locations()
+saved_files = []
 slot = current_slot()
 
-for spot in load_locations():
+for spot in locations:
     name = spot["name"]
     lat = float(spot["latitude"])
     lon = float(spot["longitude"])
@@ -61,7 +64,8 @@ for spot in load_locations():
         "forecast_days": 7,
     }
     weather_data = fetch(WEATHER_URL, weather_params)
-    save_raw(weather_data, "weather", name, slot)
+    weather_path = save_raw(weather_data, "weather", name, slot)
+    saved_files.append(weather_path.name)
 
     air_params = {
         "latitude": lat,
@@ -71,4 +75,18 @@ for spot in load_locations():
         "forecast_days": 5,
     }
     air_data = fetch(AIR_URL, air_params)
-    save_raw(air_data, "air", name, slot)
+    air_path = save_raw(air_data, "air", name, slot)
+    saved_files.append(air_path.name)
+
+manifest = {
+    "slot": slot,
+    "finished_at": datetime.now(timezone.utc).isoformat(),
+    "spots": len(locations),
+    "files": saved_files,
+}
+
+manifest_path = RAW_DIR / f"slot={slot}" / "manifest.json"
+with manifest_path.open("w", encoding="utf-8") as f:
+    json.dump(manifest, f, indent=2, ensure_ascii=False)
+
+print(f"Saved {manifest_path}")
