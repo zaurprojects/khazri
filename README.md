@@ -1,43 +1,13 @@
-# Khazri 🌬️
+# Khazri
 
-**Find the best time to train outside in Baku.**
+Khazri helps people in Baku decide whether the weather and air are good for outdoor activities.
 
-Khazri is a data pipeline that collects weather and air-quality forecasts for outdoor training spots in Baku, scores each hour for how good it is for a run or workout, and sends a short Telegram alert with the best time windows.
+It collects weather and air-quality forecasts from the free Open-Meteo API four times a day
+and saves them as raw files (a database comes next).
 
-> 🚧 **Work in progress.** I'm building this project in public, step by step, as my data engineering portfolio project. Follow the commits to see how it grows.
+**Status:** work in progress, Week 1 of 12 done (data collection).
 
-## The problem
-
-Baku is known for its strong wind (the *khazri*, which gave this project its name), hot summers and days with poor air quality. If you train outdoors, checking several apps to decide *when* to go out is slow and easy to get wrong.
-
-## The idea
-
-1. **Extract**: pull hourly weather and air-quality forecasts for selected Baku training spots (e.g. Baku Boulevard).
-2. **Transform**: clean the data and give each hour a "training score" based on wind, temperature, rain and air quality.
-3. **Load**: store the results in a database so they can be queried and analysed over time.
-4. **Alert**: send the best training windows of the day to a Telegram chat.
-
-## Tech stack
-
-- Python
-- SQL
-- Git and GitHub
-- Telegram Bot API
-
-*(More tools will be added as the project grows.)*
-
-## Roadmap
-
-- [x] Project setup and repository structure
-- [x] Fetch forecast data for one location
-- [ ] Clean and store data in a database
-- [ ] Training score logic
-- [ ] Support several Baku training spots
-- [ ] Telegram alerts
-- [ ] Scheduling (run automatically every day)
-- [ ] Tests and documentation
-
-## Author
-
-**Zaur**, aspiring data engineer based in Baku.
-[GitHub](https://github.com/zaurprojects) · [Portfolio](https://zaurprojects.github.io)
+## How to run
+1. `python -m venv .venv` and activate it
+2. `pip install -r requirements.txt`
+3. `python src/khazri/collect.py`
