@@ -3,3 +3,4 @@ data/
 .env
 *.duckdb
 __pycache__/
+logs/

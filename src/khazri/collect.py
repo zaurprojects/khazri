@@ -1,9 +1,10 @@
 # IMPORTS
 import csv
 from datetime import datetime, timezone
-import time
 import json
+import logging
 from pathlib import Path
+import time
 
 import requests
 
@@ -12,6 +13,19 @@ RAW_DIR = Path("data") / "raw"
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 LOCATIONS_FILE = Path("locations.csv")
+
+LOG_DIR = Path("logs")
+LOG_DIR.mkdir(exist_ok=True)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-7s | %(message)s",
+    handlers=[
+        logging.FileHandler(LOG_DIR / "collect.log", encoding="utf-8"),
+        logging.StreamHandler(),
+    ],
+)
+log = logging.getLogger("khazri")
 
 
 # FUNCTIONS
@@ -34,7 +48,7 @@ def fetch(url, params):
                 raise
             if attempt == 3:
                 raise
-            print(f"Attempt {attempt} failed, waiting...")
+            log.warning(f"Attempt {attempt} failed, waiting...")
             time.sleep(2**attempt)
 
 
@@ -46,7 +60,7 @@ def save_raw(data, kind, spot, slot):
     with path.open("w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
-    print(f"Saved {path}")
+    log.info(f"Saved {path}")
     return path
 
 
@@ -61,6 +75,7 @@ def current_slot():
 locations = load_locations()
 saved_files = []
 slot = current_slot()
+log.info(f"Run started for slot {slot}")
 
 for spot in locations:
     name = spot["name"]
@@ -100,4 +115,5 @@ manifest_path = RAW_DIR / f"slot={slot}" / "manifest.json"
 with manifest_path.open("w", encoding="utf-8") as f:
     json.dump(manifest, f, indent=2, ensure_ascii=False)
 
-print(f"Saved {manifest_path}")
+log.info(f"Saved {manifest_path}")
+log.info(f"Run finished: {len(saved_files)} files saved")
