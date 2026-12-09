@@ -1,6 +1,7 @@
 # IMPORTS
 import csv
 from datetime import datetime, timezone
+import time
 import json
 from pathlib import Path
 
@@ -21,10 +22,20 @@ def load_locations():
 
 
 def fetch(url, params):
-    response = requests.get(url, params=params, timeout=30)
-    response.raise_for_status()
-    data = response.json()
-    return data
+    for attempt in range(1, 4):
+        try:
+            response = requests.get(url, params=params, timeout=30)
+            response.raise_for_status()
+            data = response.json()
+            return data
+        except requests.exceptions.RequestException as error:
+            status = error.response.status_code if error.response is not None else None
+            if status is not None and 400 <= status < 500 and status != 429:
+                raise
+            if attempt == 3:
+                raise
+            print(f"Attempt {attempt} failed, waiting...")
+            time.sleep(2**attempt)
 
 
 def save_raw(data, kind, spot, slot):
