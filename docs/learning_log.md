@@ -43,3 +43,52 @@
 - **Get the slot once:** a run can take a few seconds. If the clock passes a slot
   boundary mid-run, files could land in different folders. Getting the slot once keeps
   the whole run in one folder.
+
+  ## 2026-12-07 — All spots in one run
+- Moved spots to `locations.csv`. Each row becomes a dict.
+- CSV values come as text, so I use `float()` for coordinates.
+- A loop runs the same code for every spot.
+- Read the CSV once, use it for both the loop and the count.
+- Manifest = a receipt for each run. No receipt = the run crashed.
+
+## 2026-12-08 — README, decisions, branches
+- README says what Khazri is, who it's for, and where it stands. Update it when something new works.
+- Decisions log = what I chose and why. Helps in interviews.
+- Branch = draft notebook, `main` = clean notebook.
+
+## 2026-12-09 — Retries and logging
+- `try / except` = try something, and if it fails, handle it instead of crashing.
+- Retry only temporary stuff (timeouts, 429, 5xx). 4xx = my mistake, stop.
+- Bare `raise` throws the same error again.
+- Logging = a logbook with time and level (INFO, WARNING, ERROR). Saved to `logs/`.
+- `StreamHandler` vs `StreamHandler()`: without `()` it's just the recipe, not the cake.
+- Moving the project folder broke the venv. Fix: rebuild it with `requirements.txt`.
+
+## 2026-12-10 — Tests and the first pull request
+- A test is a quiz: give an input, expect an answer, pytest checks it.
+- `assert` = "this must be true or stop".
+- `main()` + `if __name__ == "__main__":` so importing the file doesn't start a real run.
+- `monkeypatch` swaps something for a fake (a stunt double), like a `requests.get` that always fails.
+- First pull request merged into `main`.
+
+## 2026-12-10 — DuckDB basics
+- DuckDB can read JSON files directly with SQL.
+- `UNNEST` turns lists into rows (one row per hour).
+- `ORDER BY ... DESC LIMIT 1` = the top row.
+
+## 2026-12-11 — Database and MVP
+- `duckdb.connect("khazri.duckdb")` opens the database file; `con` is the key to it.
+- Grain = what one row means. raw = 1 row per spot per slot; staging = 1 row per hour per spot per slot.
+- The chain: files → raw tables → staging tables.
+- `regexp_extract` pulls the spot name out of the file name.
+- `r"""..."""` keeps backslashes as they are.
+- WHERE inside CREATE throws data away. Keep raw full, filter when asking.
+- `JOIN` matches weather and air by slot + spot + time.
+- `CASE WHEN` = if/else in SQL (winter mode).
+- `count(*) FILTER (WHERE ...)` shows which rule blocks everything.
+- MVP works: best hour to run tomorrow.
+
+## 2026-12-13 — Bug hunt
+- Two filters with AND: the result is between 0 and the smaller count.
+- My air test was counting weather tables. When a test fails, check the test too.
+- `CREATE OR REPLACE` rebuilds from scratch, so loading twice gives the same counts.
