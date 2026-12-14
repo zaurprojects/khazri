@@ -68,6 +68,23 @@ con.sql("""
 """)
 #con.sql("SELECT count(*) FROM stg_air_hourly").show()
 
+# OBSERVED WEATHER: the newest estimate of each past hour
+con.sql("""
+    CREATE OR REPLACE TABLE observed_weather_hourly AS
+    SELECT
+        spot,
+        valid_time,
+        feels_like,
+        wind_speed,
+        slot AS observed_in_slot
+    FROM stg_weather_hourly
+    WHERE lead_hours < 0
+    QUALIFY row_number() OVER (
+        PARTITION BY spot, valid_time
+        ORDER BY slot_time DESC
+    ) = 1
+""")
+
 # MVP: best hour to run tomorrow
 con.sql("""
     SELECT
