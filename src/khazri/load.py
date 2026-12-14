@@ -39,6 +39,8 @@ con.sql("""
     SELECT
         slot,
         spot,
+        strptime(slot, '%Y-%m-%dT%H')           AS slot_time,
+        date_diff('hour', strptime(slot, '%Y-%m-%dT%H'), CAST(unnest(hourly.time) AS TIMESTAMP)) AS lead_hours,
         CAST(unnest(hourly.time) AS TIMESTAMP)  AS valid_time,
         unnest(hourly.temperature_2m)           AS temperature,
         unnest(hourly.apparent_temperature)     AS feels_like,
@@ -55,6 +57,8 @@ con.sql("""
     SELECT
         slot,
         spot,
+        strptime(slot, '%Y-%m-%dT%H')           AS slot_time,
+        date_diff('hour', strptime(slot, '%Y-%m-%dT%H'), CAST(unnest(hourly.time) AS TIMESTAMP)) AS lead_hours,
         CAST(unnest(hourly.time) AS TIMESTAMP)  AS valid_time,
         unnest(hourly.pm2_5)                    AS pm2_5,
         unnest(hourly.pm10)                     AS pm10,

@@ -41,4 +41,9 @@ con.sql("""
     FROM stg_air_hourly
     GROUP BY slot, spot
     ORDER BY slot, spot
+""")#.show()
+
+con.sql("""
+    SELECT min(lead_hours), max(lead_hours)
+    FROM stg_air_hourly
 """).show()
