@@ -39,6 +39,8 @@ con.sql("""
     SELECT
         slot,
         spot,
+        strptime(slot, '%Y-%m-%dT%H')           AS slot_time,
+        date_diff('hour', strptime(slot, '%Y-%m-%dT%H'), CAST(unnest(hourly.time) AS TIMESTAMP)) AS lead_hours,
         CAST(unnest(hourly.time) AS TIMESTAMP)  AS valid_time,
         unnest(hourly.temperature_2m)           AS temperature,
         unnest(hourly.apparent_temperature)     AS feels_like,
@@ -55,6 +57,8 @@ con.sql("""
     SELECT
         slot,
         spot,
+        strptime(slot, '%Y-%m-%dT%H')           AS slot_time,
+        date_diff('hour', strptime(slot, '%Y-%m-%dT%H'), CAST(unnest(hourly.time) AS TIMESTAMP)) AS lead_hours,
         CAST(unnest(hourly.time) AS TIMESTAMP)  AS valid_time,
         unnest(hourly.pm2_5)                    AS pm2_5,
         unnest(hourly.pm10)                     AS pm10,
@@ -63,6 +67,23 @@ con.sql("""
     FROM raw_air
 """)
 #con.sql("SELECT count(*) FROM stg_air_hourly").show()
+
+# OBSERVED WEATHER: the newest estimate of each past hour
+con.sql("""
+    CREATE OR REPLACE TABLE observed_weather_hourly AS
+    SELECT
+        spot,
+        valid_time,
+        feels_like,
+        wind_speed,
+        slot AS observed_in_slot
+    FROM stg_weather_hourly
+    WHERE lead_hours < 0
+    QUALIFY row_number() OVER (
+        PARTITION BY spot, valid_time
+        ORDER BY slot_time DESC
+    ) = 1
+""")
 
 # MVP: best hour to run tomorrow
 con.sql("""

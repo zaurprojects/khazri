@@ -90,6 +90,7 @@ def main():
             "hourly": "temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,precipitation",
             "timezone": "GMT",
             "forecast_days": 7,
+            "past_days": 1,
         }
         weather_data = fetch(WEATHER_URL, weather_params)
         weather_path = save_raw(weather_data, "weather", name, slot)
@@ -101,6 +102,7 @@ def main():
             "hourly": "pm2_5,pm10,dust,us_aqi",
             "timezone": "GMT",
             "forecast_days": 5,
+            "past_days": 1,
         }
         air_data = fetch(AIR_URL, air_params)
         air_path = save_raw(air_data, "air", name, slot)

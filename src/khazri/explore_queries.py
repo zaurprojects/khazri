@@ -41,4 +41,10 @@ con.sql("""
     FROM stg_air_hourly
     GROUP BY slot, spot
     ORDER BY slot, spot
+""")#.show()
+
+con.sql("""
+    SELECT spot, count(*) AS hours, min(valid_time), max(valid_time)
+    FROM observed_weather_hourly
+    GROUP BY spot
 """).show()
