@@ -1,0 +1,10 @@
+name: khazri
+version: "1.0.0"
+profile: khazri
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  khazri:
+    +materialized: table
