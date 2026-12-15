@@ -40,3 +40,7 @@ Update 2026-12-12: changed 0–15 → 5–15, because 0 is too cold with the win
 ## 2026-12-12 — Baku time for decisions
 Decision: store time in UTC, but decide seasons, "tomorrow" and daytime hours in Baku time.
 Why: UTC is 4 hours behind, so on 1 March Khazri would still think it's February.
+
+## 2026-12-15 — Python 3.14
+Decision: changed venv to 3.14 version of Python and dbt v1.
+Why: because dbt does not support 3.15 yet and DuckDB plugin is built for v1.
