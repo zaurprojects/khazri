@@ -1,0 +1,7 @@
+khazri:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../khazri.duckdb
+      threads: 1

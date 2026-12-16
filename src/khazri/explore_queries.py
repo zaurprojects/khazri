@@ -44,7 +44,5 @@ con.sql("""
 """)#.show()
 
 con.sql("""
-    SELECT spot, count(*) AS hours, min(valid_time), max(valid_time)
-    FROM observed_weather_hourly
-    GROUP BY spot
+    SELECT * FROM comfort_rules
 """).show()
