@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: forecast_errors
+    columns:
+      - name: spot
+        data_tests:
+          - not_null
+      - name: wind_error
+        data_tests:
+          - not_null
+
+  - name: forecast_accuracy
+    columns:
+      - name: days_ahead
+        data_tests:
+          - not_null
+          - unique
