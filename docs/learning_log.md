@@ -92,3 +92,14 @@
 - Two filters with AND: the result is between 0 and the smaller count.
 - My air test was counting weather tables. When a test fails, check the test too.
 - `CREATE OR REPLACE` rebuilds from scratch, so loading twice gives the same counts.
+
+## 2026-12-20 — Forecast accuracy
+
+- Compared old forecasts with what really happened. Same spot + same hour, then forecast minus observed = error.
+- Lead time = how far ahead the forecast was made. Positive = guess, negative = already happened.
+- MAE = average error without the sign, so +9 and -9 don't cancel out. Bias = average error with the sign, shows if it usually guesses too high or too low.
+- Result: wind is about 1.7 km/h off for tomorrow, about 10 km/h off 6-7 days ahead. So "best hour tomorrow" can be trusted, a week ahead can't.
+- Tables don't refresh by themselves. load.py and dbt build only run when started. Now run_collect.bat runs collect, load and dbt together.
+- dbt --select only builds the models I name, not the ones before them.
+- If dbt doesn't find tests, check the file name and folder. It doesn't show an error, it just skips them.
+- Limit: only about 2 weeks of December data, and "observed" is the model's own estimate, not a real sensor.
