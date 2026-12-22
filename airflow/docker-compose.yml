@@ -1,6 +1,8 @@
 services:
   airflow:
-    image: apache/airflow:3.4.1
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
     command: standalone
     ports:
       - "127.0.0.1:8080:8080"
@@ -9,3 +11,4 @@ services:
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
     volumes:
       - ./dags:/opt/airflow/dags
+      - ..:/opt/khazri
