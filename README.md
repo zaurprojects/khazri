@@ -1,5 +1,7 @@
 # Khazri
 
+![CI](https://github.com/zaurprojects/khazri/actions/workflows/ci.yml/badge.svg?branch=main)
+
 Khazri helps people in Baku decide whether the weather and air are good for outdoor activities.
 
 It collects weather and air-quality forecasts from the free Open-Meteo API, stores them in a
@@ -14,6 +16,7 @@ DuckDB database, and answers one question: what's the best hour to run tomorrow?
 - `best_hour_tomorrow`: the best hour to run tomorrow, for every spot
 - `forecast_accuracy`: how far off the forecasts were, by days ahead
 - Tests: 6 pytest + 12 dbt tests
+- CI with GitHub Actions: every push runs the logic tests and checks the dbt project
 
 ![Pipeline lineage](docs/lineage.png)
 
