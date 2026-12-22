@@ -103,3 +103,9 @@
 - dbt --select only builds the models I name, not the ones before them.
 - If dbt doesn't find tests, check the file name and folder. It doesn't show an error, it just skips them.
 - Limit: only about 2 weeks of December data, and "observed" is the model's own estimate, not a real sensor.
+
+## Week 7: CI (Dec 22)
+
+- CI = GitHub starts a fresh computer on every push, installs my project and runs the checks.
+- It only has what's in the repo. My data is gitignored, so CI runs the logic tests and dbt parse, not the data tests.
+- Broke the slot logic on purpose: CI turned red. Fixed it with git revert, which cancels a commit with a new commit.
