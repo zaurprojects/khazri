@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
@@ -6,8 +6,10 @@ from airflow.sdk import DAG
 with DAG(
     dag_id="khazri_pipeline",
     start_date=datetime(2026, 12, 1),
-    schedule=None,
+    schedule="35 */6 * * *",
     catchup=False,
+    max_active_runs=1,
+    default_args={"retries": 2, "retry_delay": timedelta(minutes=2)},
 ):
     collect = BashOperator(
         task_id="collect",
