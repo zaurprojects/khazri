@@ -109,3 +109,10 @@
 - CI = GitHub starts a fresh computer on every push, installs my project and runs the checks.
 - It only has what's in the repo. My data is gitignored, so CI runs the logic tests and dbt parse, not the data tests.
 - Broke the slot logic on purpose: CI turned red. Fixed it with git revert, which cancels a commit with a new commit.
+
+## Week 8: Airflow (Dec 26)
+
+- Airflow runs the steps in order and retries only the one that failed.
+- It needs Docker on Windows. Docker is like a small separate computer.
+- dbt failed in Docker because it reused files made by Windows. Fixed it with a separate target folder.
+- Started week 9: 44 of 81 runs were missed, because the laptop was off or it wasn't automatic yet.
