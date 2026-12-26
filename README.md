@@ -17,6 +17,8 @@ DuckDB database, and answers one question: what's the best hour to run tomorrow?
 - `forecast_accuracy`: how far off the forecasts were, by days ahead
 - Tests: 6 pytest + 12 dbt tests
 - CI with GitHub Actions: every push runs the logic tests and checks the dbt project
+- Runs every 6 hours in Airflow (Docker): collect → load → dbt build, with retries. Windows Task Scheduler is the backup (`run_collect.bat`)
+- `missing_slots.py`: finds the runs that were missed (backfill is in progress)
 
 ![Pipeline lineage](docs/lineage.png)
 
@@ -36,6 +38,9 @@ Takeaway: the "best hour tomorrow" pick is reliable; picks a week ahead are not.
 1. `python -m venv .venv` and activate it (Python 3.14)
 2. `pip install -r requirements.txt`
 3. `run_collect.bat`: collect, load and build everything in one go
+Or with Airflow (needs Docker Desktop):
+1. `cd airflow` then `docker compose up -d --build`
+2. Open http://localhost:8080, switch on `khazri_pipeline`
 
 Or step by step:
 1. `python src/khazri/collect.py`: get fresh forecasts
