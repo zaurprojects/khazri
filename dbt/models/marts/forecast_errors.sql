@@ -1,7 +1,12 @@
 with forecasts as (
-    select *
+    select *, 'live' as source
     from {{ ref('stg_weather_hourly') }}
     where lead_hours >= 0
+
+    union all
+
+    select *, 'backfill' as source
+    from {{ ref('stg_weather_backfill') }}
 ),
 
 observed as (
@@ -11,6 +16,7 @@ observed as (
 
 select
     f.spot,
+    f.source,
     f.valid_time,
     f.slot_time,
     f.lead_hours,

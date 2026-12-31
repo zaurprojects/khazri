@@ -6,5 +6,6 @@ select
     round(avg(abs(feels_like_error)), 1)    as feels_like_mae,
     round(avg(feels_like_error), 1)         as feels_like_bias
 from {{ ref('forecast_errors') }}
+where source = 'live'
 group by days_ahead
 order by days_ahead

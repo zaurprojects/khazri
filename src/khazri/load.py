@@ -1,6 +1,8 @@
 """Exploration and debugging queries. Not part of the pipeline."""
 import duckdb
 
+from pathlib import Path
+
 con = duckdb.connect("khazri.duckdb")
 
 # WEATHER TABLE
@@ -17,6 +19,22 @@ con.sql(r"""
         hive_partitioning = true)
 """)
 #con.sql("SELECT slot, spot FROM raw_weather").show()
+
+if list(Path("data/backfill").glob("*/weather_*.json")):
+    con.sql(r"""
+        CREATE OR REPLACE TABLE raw_weather_backfill AS
+        SELECT
+            slot,
+            regexp_extract(filename, 'weather_(.*)\.json', 1) AS spot,
+            latitude,
+            longitude,
+            hourly
+        FROM read_json('data/backfill/*/weather_*.json',
+            filename = true,
+            hive_partitioning = true)
+    """)
+else:
+    con.sql("CREATE OR REPLACE TABLE raw_weather_backfill AS SELECT * FROM raw_weather WHERE false")
 
 # AIR TABLE
 con.sql(r"""

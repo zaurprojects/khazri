@@ -6,3 +6,4 @@ sources:
     tables:
       - name: raw_weather
       - name: raw_air
+      - name: raw_weather_backfill

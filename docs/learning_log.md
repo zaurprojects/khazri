@@ -116,3 +116,10 @@
 - It needs Docker on Windows. Docker is like a small separate computer.
 - dbt failed in Docker because it reused files made by Windows. Fixed it with a separate target folder.
 - Started week 9: 44 of 81 runs were missed, because the laptop was off or it wasn't automatic yet.
+
+## Week 9: Backfill (Dec 31)
+
+- Backfill = filling in data that was missed. I filled 47 missed runs.
+- Use the forecast from 6 hours before, because the newer one wasn't published yet. Otherwise it's look-ahead bias.
+- My first backfill looked bad because it used another weather model. With the same model family (ICON), the error for tomorrow went from 4.5 to 2.3.
+- Predict the number before counting. That's how I found a shorter forecast.

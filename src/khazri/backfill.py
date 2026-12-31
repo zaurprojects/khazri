@@ -17,7 +17,7 @@ def backfill_slot(slot, spot):
         "hourly": "temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,precipitation",
         "timezone": "GMT",
         "forecast_days": 7,
-        "models": "ecmwf_ifs",
+        "models": "icon_seamless",
         "run": run_time.strftime("%Y-%m-%dT%H:%M"),
     }
     data = fetch(URL, params)
