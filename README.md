@@ -18,7 +18,7 @@ DuckDB database, and answers one question: what's the best hour to run tomorrow?
 - Tests: 6 pytest + 12 dbt tests
 - CI with GitHub Actions: every push runs the logic tests and checks the dbt project
 - Runs every 6 hours in Airflow (Docker): collect → load → dbt build, with retries. Windows Task Scheduler is the backup (`run_collect.bat`)
-- `missing_slots.py`: finds the runs that were missed (backfill is in progress)
+- Backfill: finds missed runs (`missing_slots.py`) and fills them with old weather forecasts (`backfill.py`), kept separate from the live ones
 
 ![Pipeline lineage](docs/lineage.png)
 
@@ -26,13 +26,17 @@ DuckDB database, and answers one question: what's the best hour to run tomorrow?
 
 Khazri keeps every forecast version, so it can check old guesses against what happened.
 
-| Days ahead | Wind error (avg, km/h) | Feels-like error (avg, °C) |
-|---|---|---|
-| 1 | 1.7 | 0.4 |
-| 2–5 | 3.3–4.4 | 0.7–1.4 |
-| 6–7 | ~10 | ~2 |
+| Days ahead | Wind error (average, km/h) |
+|---|---|
+| 1 | 1.6 |
+| 2 | 3.1 |
+| 3 | 4.0 |
+| 4 | 4.7 |
+| 5 | 5.3 |
+| 6 | 5.8 |
+| 7 | 7.2 |
 
-Takeaway: the "best hour tomorrow" pick is reliable; picks a week ahead are not.
+Takeaway: the closer the day, the better the forecast. Live forecasts only, December 6–31, 2 spots.
 
 ## How to run
 1. `python -m venv .venv` and activate it (Python 3.14)
@@ -44,13 +48,13 @@ Or with Airflow (needs Docker Desktop):
 
 Or step by step:
 1. `python src/khazri/collect.py`: get fresh forecasts
-2. `python src/khazri/load.py`: load the raw files into DuckDB
-3. `cd dbt` then `dbt seed` and `dbt build`: build and test all models
-4. `dbt show --select best_hour_tomorrow`: see tomorrow's best hours
-5. `dbt show --select forecast_accuracy`: see forecast accuracy by days ahead
-6. `python -m pytest` (from the project root): run the Python tests
+2. `python src/khazri/backfill.py`: fill missed runs (optional)
+3. `python src/khazri/load.py`: load the raw files into DuckDB
+4. `cd dbt` then `dbt seed` and `dbt build`: build and test all models
+5. `dbt show --select best_hour_tomorrow`: see tomorrow's best hours
+6. `dbt show --select forecast_accuracy`: see forecast accuracy by days ahead
+7. `python -m pytest` (from the project root): run the Python tests
 
 ## Limits
-- "What actually happened" is the model's own estimate of past hours, not a real measurement.
-- Accuracy numbers are based on about 2 weeks of December data at 2 spots, so they will change as more data comes in.
-- Runs only when the laptop is on or asleep, so missed slots leave gaps.
+- "What actually happened" is the weather model's own estimate, not a real sensor, so the real errors are probably larger.
+- Air-quality forecasts from missed runs can't be filled.
