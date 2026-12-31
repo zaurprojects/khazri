@@ -123,3 +123,9 @@
 - Use the forecast from 6 hours before, because the newer one wasn't published yet. Otherwise it's look-ahead bias.
 - My first backfill looked bad because it used another weather model. With the same model family (ICON), the error for tomorrow went from 4.5 to 2.3.
 - Predict the number before counting. That's how I found a shorter forecast.
+
+## Week 10: Dashboard (Dec 31)
+
+- Streamlit turns a Python file into a web page.
+- An empty table looks broken, so the page explains why there is no good hour.
+- I thought it was the wind, but the data showed it was too cold. Check before you believe.
