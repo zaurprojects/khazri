@@ -19,6 +19,9 @@ DuckDB database, and answers one question: what's the best hour to run tomorrow?
 - CI with GitHub Actions: every push runs the logic tests and checks the dbt project
 - Runs every 6 hours in Airflow (Docker): collect → load → dbt build, with retries. Windows Task Scheduler is the backup (`run_collect.bat`)
 - Backfill: finds missed runs (`missing_slots.py`) and fills them with old weather forecasts (`backfill.py`), kept separate from the live ones
+- Dashboard (Streamlit): best hours, tomorrow's wind and temperature, and forecast accuracy
+
+![Dashboard](docs/dashboard.png)
 
 ![Pipeline lineage](docs/lineage.png)
 
@@ -54,6 +57,7 @@ Or step by step:
 5. `dbt show --select best_hour_tomorrow`: see tomorrow's best hours
 6. `dbt show --select forecast_accuracy`: see forecast accuracy by days ahead
 7. `python -m pytest` (from the project root): run the Python tests
+8. Dashboard: `python -m streamlit run app/streamlit_app.py`
 
 ## Limits
 - "What actually happened" is the weather model's own estimate, not a real sensor, so the real errors are probably larger.
